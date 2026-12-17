@@ -34,6 +34,12 @@ summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:8px;align-items:center;ju
 .cal{gap:3px}.cal button{min-height:92px;padding:5px 3px}
 .song-group .ver{margin:-10px 0 12px 18px;border-top-left-radius:0;border-top-right-radius:0;border-left:3px solid var(--acc);background:color-mix(in srgb,var(--in) 75%,var(--card));position:relative}
 .song-group .ver::before{content:'↳ Versión';position:absolute;top:-10px;left:12px;font-size:10px;font-weight:600;background:var(--acc);color:var(--on);padding:1px 8px;border-radius:10px}
+#fs{display:flex;flex-direction:column;gap:12px}
+#fs label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}
+#fs input,#fs select,#fs textarea{width:100%}
+#fs .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#fs .row3{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px}
+@media(max-width:520px){#fs .row2,#fs .row3{grid-template-columns:1fr}}
 </style>
 <script>let look={p:'escenario',t:'dark'};try{Object.assign(look,JSON.parse(localStorage.getItem('sala-look')))}catch(e){}
 const paint=()=>Object.assign(document.documentElement.dataset,look);paint()</script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script><style>.leaflet-container{z-index:0}</style></head><body>
@@ -157,9 +163,37 @@ function day(f){const b=(D.blocks[f]||{})[D.me]||{all:false,r:[]};modal(`<h2>${n
 <h3>Mi disponibilidad</h3><div class="r">${btn('all','No puedo todo el día',f,'',b.all)}${btn('free','Estoy libre',f)}</div>${b.r.map((r,i)=>`<div class="r">${r.join(' a ')} ${btn('unr','Quitar',f,i)}</div>`).join('')}
 <form id="fb" data-f="${f}" class="r">No puedo de <input type="time" name="a" required> a <input type="time" name="z" required><button>Agregar franja</button></form>
 <h3>Proponer ensayo</h3><form id="fr" class="r"><input type="date" name="date" value="${f}" required><input type="time" name="from" required><input type="time" name="to" required><input name="place" placeholder="Lugar o nota"><button class="on">Proponer</button></form>${D.reh.filter(r=>r.date==f).map(reh).join('')}`)}
-function edit(k,id){const s=D[k].find(x=>x.id==id)||{},i=(n,t,a='')=>`<label class="w">${t}<input class="w" name="${n}" value="${esc(s[n])}" ${a}></label>`;
+function edit(k,id){const s=D[k].find(x=>x.id==id)||{},i=(n,t,a='')=>`<label>${t}<input name="${n}" value="${esc(s[n])}" ${a}></label>`;
 const bases=D[k].filter(x=>x.id!=id&&!x.parent).sort((a,b)=>a.name.localeCompare(b.name));
-modal(`<form id="fs" data-k="${k}" data-id="${id}">${i('name','Nombre del tema','required')}<label>Categoría <select name="cat">${opt('Anime','Anime',s.cat)+opt('Banda','Banda',s.cat)}</select></label>${i('ver','Versión (ej: Acústica, TV Size, Cover)')}<label>Es versión de (opcional) <select name="parent">${opt('','Ninguno (es la original)',s.parent)+bases.map(x=>opt(x.id,esc(x.name)+(x.serie?' ('+esc(x.serie)+')':''),s.parent)).join('')}</select></label>${i('serie','Serie de donde proviene')+i('src','Artista o banda')+i('o','Tono original')+i('b','Tono de la banda')+i('tun','Afinación')+i('bpm','BPM','type="number"')+i('dur','Duración en minutos','type="number" step="0.5"')+i('url','Link de YouTube o Spotify','type="url"')}<label>Anime vinculado <select name="ani">${opt('','Ninguno',s.ani)+D.anime.map(a=>opt(a.id,esc(a.name),s.ani)).join('')}</select></label> <label>Tipo <select name="tipo">${opt('OP','Opening',s.tipo)+opt('ED','Ending',s.tipo)+opt('OST','OST',s.tipo)}</select></label> <label>Número <input name="num" type="number" min="1" value="${esc(s.num)}"></label><label class="w">Estructura, letra y notas<textarea name="notes" rows="8">${esc(s.notes)}</textarea></label><button class="on">Guardar tema</button></form>`)}
+modal(`<form id="fs" data-k="${k}" data-id="${id}">
+  ${i('name','Nombre del tema','required')}
+  <div class="row2">
+    <label>Categoría<select name="cat">${opt('Anime','Anime',s.cat)+opt('Banda','Banda',s.cat)}</select></label>
+    ${i('ver','Versión (ej: Acústica, TV Size, Cover)')}
+  </div>
+  <label>Es versión de (opcional)<select name="parent">${opt('','Ninguno (es la original)',s.parent)+bases.map(x=>opt(x.id,esc(x.name)+(x.serie?' ('+esc(x.serie)+')':''),s.parent)).join('')}</select></label>
+  <div class="row2">
+    ${i('serie','Serie de donde proviene')}
+    ${i('src','Artista o banda')}
+  </div>
+  <div class="row2">
+    ${i('o','Tono original')}
+    ${i('b','Tono de la banda')}
+  </div>
+  <div class="row3">
+    ${i('tun','Afinación')}
+    ${i('bpm','BPM','type="number"')}
+    ${i('dur','Duración (min)','type="number" step="0.5"')}
+  </div>
+  ${i('url','Link de YouTube o Spotify','type="url"')}
+  <div class="row3">
+    <label>Anime vinculado<select name="ani">${opt('','Ninguno',s.ani)+D.anime.map(a=>opt(a.id,esc(a.name),s.ani)).join('')}</select></label>
+    <label>Tipo<select name="tipo">${opt('OP','Opening',s.tipo)+opt('ED','Ending',s.tipo)+opt('OST','OST',s.tipo)}</select></label>
+    <label>Número<input name="num" type="number" min="1" value="${esc(s.num)}"></label>
+  </div>
+  <label>Estructura, letra y notas<textarea name="notes" rows="7">${esc(s.notes)}</textarea></label>
+  <button class="on">Guardar tema</button>
+</form>`)}
 document.addEventListener('click',ev=>{const t=ev.target.closest('[data-a]');if(!t)return;const{a,id,x}=t.dataset,open=$('#dlg').open,f=open&&$('#fb')?.dataset.f;let m='';
 if(/^del/.test(a)&&armed!=a+(a.startsWith('del')?id+x:'')){armed=a+(a.startsWith('del')?id+x:'');render();if(f)day(f);return}armed='';
 if(a=='forgot'){const m=$('#fl [name=mail]').value;if(!m)return toast('Escribí tu email primero');return sendPasswordResetEmail(auth,m).then(()=>toast('Revisá tu correo')).catch(()=>toast('No se pudo enviar'))}
