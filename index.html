@@ -34,26 +34,8 @@ const paint=()=>Object.assign(document.documentElement.dataset,look);paint()</sc
 import{initializeApp}from'https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js';
 import{getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut,updatePassword,reauthenticateWithCredential,EmailAuthProvider,sendPasswordResetEmail}from'https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js';
 import{getFirestore,collection,doc,getDoc,setDoc,deleteDoc,onSnapshot}from'https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js';
-<script type="module">
-  // Import the functions you need from the SDKs you need
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-  // TODO: Add SDKs for Firebase products that you want to use
-  // https://firebase.google.com/docs/web/setup#available-libraries
-
-  // Your web app's Firebase configuration
-  const firebaseConfig = {
-    apiKey: "AIzaSyCgQkQElu9UHPUGjrhY97Y9xHdO6rjNwIY",
-    authDomain: "equipo-7-ecb45.firebaseapp.com",
-    projectId: "equipo-7-ecb45",
-    storageBucket: "equipo-7-ecb45.firebasestorage.app",
-    messagingSenderId: "772587799613",
-    appId: "1:772587799613:web:325b7a444bc61cc8c05654"
-  };
-
-  // Initialize Firebase
-  const app = initializeApp(firebaseConfig);
-</script>
-const CONFIG={apiKey:"",authDomain:"",projectId:"",appId:""};
+// PEGÁ ACÁ la configuración de tu proyecto de Firebase
+const CONFIG={apiKey:"AIzaSyCgQkQElu9UHPUGjrhY97Y9xHdO6rjNwIY",authDomain:"equipo-7-ecb45.firebaseapp.com",projectId:"equipo-7-ecb45",appId:"1:772587799613:web:325b7a444bc61cc8c05654"};
 if(!CONFIG.apiKey){document.getElementById('app').innerHTML='<div class="c"><h2>Falta conectar Firebase</h2><p>Pegá los datos de tu proyecto en <b>CONFIG</b>, dentro de index.html. Los pasos están en LEEME.md.</p></div>';throw new Error('Falta CONFIG')}
 const app=initializeApp(CONFIG),auth=getAuth(app),fs=getFirestore(app);
 const $=s=>document.querySelector(s),K='sala-ensayo',uid=()=>Math.random().toString(36).slice(2,9);
